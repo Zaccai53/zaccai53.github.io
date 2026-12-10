@@ -1,25 +1,53 @@
 const root = document.documentElement;
 const themeButton = document.querySelector('.theme-toggle');
-let savedTheme;
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+const readThemePreference = () => {
+  const saved = localStorage.getItem('theme');
+  return saved === 'dark' || saved === 'light' ? saved : null;
+};
+let themePreference = null;
 try {
-  savedTheme = localStorage.getItem('theme');
+  themePreference = readThemePreference();
 } catch {
   // Storage can be unavailable in embedded pages or under privacy settings.
 }
-const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
-if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
-  root.dataset.theme = 'dark';
-}
+const applyTheme = () => {
+  const theme = themePreference || (systemTheme.matches ? 'dark' : 'light');
+  root.dataset.theme = theme;
+  themeButton?.setAttribute('aria-pressed', String(theme === 'dark'));
+};
+applyTheme();
 
 themeButton?.addEventListener('click', () => {
-  const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = nextTheme;
+  // Keep the choice in memory even if saving it is blocked.
+  themePreference = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
   try {
-    localStorage.setItem('theme', nextTheme);
+    localStorage.setItem('theme', themePreference);
   } catch {
     // The current page can still change theme when persistence is unavailable.
   }
+});
+
+const onSystemThemeChange = () => {
+  if (themePreference === null) applyTheme();
+};
+if (typeof systemTheme.addEventListener === 'function') {
+  systemTheme.addEventListener('change', onSystemThemeChange);
+} else {
+  systemTheme.addListener?.(onSystemThemeChange);
+}
+window.addEventListener('storage', (event) => {
+  if (event.key !== 'theme' && event.key !== null) return;
+  try {
+    if (event.storageArea !== localStorage) return;
+    // Another write may already have overtaken this queued event.
+    themePreference = readThemePreference();
+  } catch {
+    return;
+  }
+  applyTheme();
 });
 
 const links = [...document.querySelectorAll('.dock-link[data-section]')];
