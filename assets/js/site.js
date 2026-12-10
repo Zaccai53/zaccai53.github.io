@@ -1,6 +1,11 @@
 const root = document.documentElement;
 const themeButton = document.querySelector('.theme-toggle');
-const savedTheme = localStorage.getItem('theme');
+let savedTheme;
+try {
+  savedTheme = localStorage.getItem('theme');
+} catch {
+  // Storage can be unavailable in embedded pages or under privacy settings.
+}
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
 if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
@@ -10,7 +15,11 @@ if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
 themeButton?.addEventListener('click', () => {
   const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   root.dataset.theme = nextTheme;
-  localStorage.setItem('theme', nextTheme);
+  try {
+    localStorage.setItem('theme', nextTheme);
+  } catch {
+    // The current page can still change theme when persistence is unavailable.
+  }
 });
 
 const links = [...document.querySelectorAll('.dock-link[data-section]')];
