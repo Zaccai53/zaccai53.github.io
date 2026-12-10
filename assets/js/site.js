@@ -27,15 +27,34 @@ const sections = links
   .map((link) => document.getElementById(link.dataset.section))
   .filter(Boolean);
 
-const observer = new IntersectionObserver((entries) => {
-  const visible = entries
-    .filter((entry) => entry.isIntersecting)
-    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-  if (!visible) return;
-  links.forEach((link) => {
-    link.classList.toggle('is-active', link.dataset.section === visible.target.id);
-  });
-}, { rootMargin: '-20% 0px -62% 0px', threshold: [0, .25, .6] });
-
-sections.forEach((section) => observer.observe(section));
+if (sections.length) {
+  let updatePending = false;
+  const updateNavigation = () => {
+    updatePending = false;
+    const readingLine = Math.min(window.innerHeight * .3, 200);
+    let current = sections[0];
+    sections.forEach((section) => {
+      if (section.getBoundingClientRect().top <= readingLine) current = section;
+    });
+    if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      current = sections[sections.length - 1];
+    }
+    links.forEach((link) => {
+      const active = link.dataset.section === current.id;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  const scheduleUpdate = () => {
+    if (updatePending) return;
+    updatePending = true;
+    window.requestAnimationFrame(updateNavigation);
+  };
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate);
+  window.addEventListener('hashchange', scheduleUpdate);
+  window.addEventListener('load', scheduleUpdate);
+  document.fonts?.ready.then(scheduleUpdate);
+  scheduleUpdate();
+}
