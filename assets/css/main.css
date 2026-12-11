@@ -90,6 +90,17 @@ button { font: inherit; }
 .article-page h1 { max-width: 620px; margin: 0; font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.05; letter-spacing: -.06em; }
 .article-body { max-width: 570px; margin: 3.5rem 0 0 auto; font-size: 1.08rem; line-height: 1.9; }
 .article-body p { margin: 0 0 1.5rem; }
+.article-body a, .post-content a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: .08em;
+  text-underline-offset: .18em;
+}
+.article-body a:focus-visible, .post-content a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
 .site-footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: 8rem; padding-top: 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-family: "DM Mono", monospace; font-size: .72rem; }
 .site-footer p { margin: 0; }
 .dock { position: fixed; left: 50%; bottom: 1rem; z-index: 50; display: flex; gap: .2rem; align-items: center; padding: .3rem; border: 1px solid color-mix(in srgb, var(--line), transparent 10%); border-radius: 999px; background: var(--dock); box-shadow: 0 12px 40px rgba(0,0,0,.14); backdrop-filter: blur(18px) saturate(1.4); transform: translateX(-50%); }
