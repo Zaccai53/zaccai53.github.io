@@ -1,25 +1,15 @@
 ---
 permalink: /404.html
-layout: page
+layout: default
+title: 页面未找到
 ---
 
-<style type="text/css" media="screen">
-  .container {
-    margin: 10px auto;
-    max-width: 600px;
-    text-align: center;
-  }
-  h1 {
-    margin: 30px 0;
-    font-size: 4em;
-    line-height: 1;
-    letter-spacing: -1px;
-  }
-</style>
-
-<div class="container">
-  <h1>404</h1>
-
-  <p><strong>Page not found :(</strong></p>
-  <p>The requested page could not be found.</p>
-</div>
+<section class="hero" aria-labelledby="not-found-title">
+  <p class="eyebrow">404 / Page not found</p>
+  <h1 id="not-found-title">找不到这个<br><em>页面。</em></h1>
+  <p class="hero-intro">地址可能有误，或页面已移动。你可以回到首页，继续查看作品和文章。</p>
+  <div class="hero-actions">
+    <a class="button primary" href="{{ '/' | relative_url }}">返回首页</a>
+    <a class="button" href="{{ '/#notes' | relative_url }}">查看文章</a>
+  </div>
+</section>
