@@ -119,6 +119,7 @@ button { font: inherit; }
   .article-body pre, .post-content pre {
     max-width: 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     overflow-wrap: normal;
     white-space: pre;
   }
@@ -127,6 +128,7 @@ button { font: inherit; }
     width: max-content;
     max-width: 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     overflow-wrap: normal;
   }
   .article-body :is(pre, table):focus-visible,
