@@ -40,10 +40,11 @@ permalink: /sitemap.xml
     {%- assign directory_length = url.size | minus: 10 -%}
     {%- assign canonical = url | slice: 0, directory_length -%}
   {%- endif -%}
+  {%- assign canonical = canonical | absolute_url -%}
   {%- assign normalized = normalized | push: canonical -%}
 {%- endfor -%}
 {%- assign normalized = normalized | uniq | sort -%}
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-{% for url in normalized %}  <url><loc>{{ url | absolute_url | xml_escape }}</loc></url>
+{% for url in normalized %}  <url><loc>{{ url | xml_escape }}</loc></url>
 {% endfor %}</urlset>

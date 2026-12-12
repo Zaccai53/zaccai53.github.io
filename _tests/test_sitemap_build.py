@@ -116,10 +116,13 @@ class SitemapBuildTests(unittest.TestCase):
         allowed=self.source/'assets-notes'/'index.html';allowed.parent.mkdir();allowed.write_text('<!doctype html><p>Public article</p>')
         error=self.source/'404.html';error.write_text(error.read_text().replace('permalink: /404.html','permalink: /moved-error/'))
         self.post('_posts/2020-01-01-alias.md','permalink: /public/\n')
+        self.post('_posts/2020-01-02-阅读.md')
+        alias=self.source/'2020'/'01'/'02'/'阅读.html';alias.parent.mkdir(parents=True);alias.write_text('<!doctype html><p>Unicode alias</p>')
         urls,_=self.build_site()
         self.assertEqual(urls.count('https://zaccai53.github.io/public/'),1)
         self.assertIn('https://zaccai53.github.io/assets-notes/',urls)
         self.assertNotIn('https://zaccai53.github.io/moved-error/',urls)
+        self.assertEqual(urls.count('https://zaccai53.github.io/2020/01/02/%E9%98%85%E8%AF%BB.html'),1)
 
     def test_existing_generated_html_and_atom_bytes_are_unchanged(self):
         self.build_site()
