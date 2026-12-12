@@ -7,6 +7,35 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 
+# https://mimesniff.spec.whatwg.org/#javascript-mime-type-essence-match
+JAVASCRIPT_TYPES = {
+    'application/ecmascript', 'application/javascript', 'application/x-ecmascript', 'application/x-javascript',
+    'text/ecmascript', 'text/javascript', 'text/javascript1.0', 'text/javascript1.1', 'text/javascript1.2',
+    'text/javascript1.3', 'text/javascript1.4', 'text/javascript1.5', 'text/jscript', 'text/livescript',
+    'text/x-ecmascript', 'text/x-javascript',
+}
+ASCII_WHITESPACE = ' \t\n\f\r'
+
+
+def blocking_classic_script(attrs):
+    if any(name in attrs for name in ('async', 'defer', 'nomodule')):
+        return False
+    if 'type' in attrs:
+        value = attrs['type'] or ''
+        script_type = value.strip(ASCII_WHITESPACE) if value else 'text/javascript'
+    else:
+        language = attrs.get('language') or ''
+        script_type = 'text/' + language if language else 'text/javascript'
+    if script_type.lower() not in JAVASCRIPT_TYPES:
+        return False
+    if 'for' in attrs and 'event' in attrs:
+        target = (attrs['for'] or '').strip(ASCII_WHITESPACE).lower()
+        event = (attrs['event'] or '').strip(ASCII_WHITESPACE).lower()
+        if target != 'window' or event not in ('onload', 'onload()'):
+            return False
+    return True
+
+
 class Page(HTMLParser):
     def __init__(self, text):
         super().__init__()
@@ -14,7 +43,9 @@ class Page(HTMLParser):
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
-        values = dict(attrs)
+        # HTML retains the first occurrence of a duplicate attribute.
+        values = {}
+        for name, value in attrs: values.setdefault(name, value)
         if values.get('id'): self.ids.add(values['id'])
         if tag == 'a' and values.get('name'): self.ids.add(values['name'])
         for key in ('href', 'src', 'xlink:href'):
@@ -64,7 +95,7 @@ def check_build(directory, source=None, site_url=''):
                     except (OSError, UnicodeError): issue(file, reference, 'anchor target cannot be read'); continue
                 if unquote(url.fragment) not in documents[target].ids: issue(file, reference, 'missing anchor')
         scripts = [attrs for attrs in page.scripts if resolved.get(attrs.get('src')) == root / 'assets/js/theme-init.js']
-        if len(scripts) != 1 or any('defer' in attrs or 'async' in attrs or attrs.get('type', '').lower() == 'module' for attrs in scripts):
+        if len(scripts) != 1 or any(not blocking_classic_script(attrs) for attrs in scripts):
             theme_ok = False
             issue(file, '', 'expected one blocking local theme-init.js script')
     copies_ok = None

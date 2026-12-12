@@ -73,3 +73,35 @@ class BuildCheckTest(unittest.TestCase):
         self.page('index.html')
         with contextlib.redirect_stdout(io.StringIO()): code = main([str(self.root)])
         self.assertEqual(code, 0)
+
+    def test_nonexecuting_script_types_and_legacy_filters_are_rejected(self):
+        variants = ['type="application/json"', 'type="application/ld+json"', 'type="text/plain"',
+                    'type="text/javascript; charset=utf-8"', 'nomodule', 'language="VBScript"',
+                    'type=" \t"', 'for="document" event="onload"', 'for="window" event="onclick"',
+                    'type="importmap"', 'type="speculationrules"', 'type="json"']
+        for attributes in variants:
+            with self.subTest(attributes=attributes):
+                self.page('index.html', theme=f'<script src="/assets/js/theme-init.js" {attributes}></script>')
+                self.assertFalse(check_build(self.root)['blockingThemeScriptPerPage'])
+
+    def test_classic_script_types_keep_legacy_and_empty_type_compatibility(self):
+        variants = ['', 'type=""', 'type="text/javascript"', 'type="application/javascript"',
+                    'type=" \tTEXT/JAVASCRIPT \n"', 'type="" language="VBScript"',
+                    'language="javascript1.5"', 'type="application/x-ecmascript"',
+                    'type="text/livescript"', 'for=" WINDOW " event=" onload() "']
+        for attributes in variants:
+            with self.subTest(attributes=attributes):
+                self.page('index.html', theme=f'<script src="/assets/js/theme-init.js" {attributes}></script>')
+                self.assertEqual(check_build(self.root)['issues'], [])
+
+    def test_duplicate_attributes_use_the_first_value_as_the_browser_does(self):
+        variants = [
+            ('src="/assets/js/theme-init.js" type="application/json" type="text/javascript"', False),
+            ('src="/assets/js/theme-init.js" type="text/javascript" type="application/json"', True),
+            ('src="/other.js" src="/assets/js/theme-init.js"', False),
+        ]
+        self.write('other.js', '// not the theme initializer')
+        for attributes, expected in variants:
+            with self.subTest(attributes=attributes):
+                self.page('index.html', theme=f'<script {attributes}></script>')
+                self.assertEqual(check_build(self.root)['blockingThemeScriptPerPage'], expected)
