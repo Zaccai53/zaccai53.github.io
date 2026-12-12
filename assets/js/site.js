@@ -86,3 +86,54 @@ if (sections.length) {
   document.fonts?.ready.then(scheduleUpdate);
   scheduleUpdate();
 }
+
+// Progressive reading navigation: short articles retain their original DOM.
+// Keep author-provided fragment identifiers intact, including unusual IDs.
+const articleIdCounts = new Map();
+document.querySelectorAll('[id]').forEach((element) => {
+  articleIdCounts.set(element.id, (articleIdCounts.get(element.id) || 0) + 1);
+});
+let articleAnchorNumber = 0;
+const unusedArticleId = (prefix) => {
+  let id;
+  do { id = `${prefix}-${++articleAnchorNumber}`; } while (articleIdCounts.has(id));
+  articleIdCounts.set(id, 1);
+  return id;
+};
+document.querySelectorAll('.article-body, .post-content').forEach((content) => {
+  if (content.parentElement?.closest('.article-body, .post-content')) return;
+  const headings = [...content.querySelectorAll('h2, h3')].filter((heading) =>
+    heading.textContent.trim() && !heading.closest('[hidden]')
+    && (!heading.id || articleIdCounts.get(heading.id) === 1));
+  if (headings.length < 2) return;
+  content.setAttribute('data-article-toc', '');
+  const navigation = document.createElement('nav');
+  navigation.className = 'article-toc';
+  navigation.setAttribute('aria-label', '文章目录');
+  navigation.id = unusedArticleId('article-contents');
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = `文章目录 · ${headings.length} 节`;
+  const list = document.createElement('ol');
+  headings.forEach((heading) => {
+    if (!heading.id) heading.id = unusedArticleId('article-section');
+    const item = document.createElement('li');
+    if (heading.tagName === 'H3') item.className = 'article-toc-subsection';
+    const link = document.createElement('a');
+    link.href = `#${encodeURIComponent(heading.id)}`;
+    link.textContent = heading.textContent.trim();
+    link.addEventListener('click', (event) => {
+      if (event && (event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+      details.open = false;
+      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+      // Native fragment navigation handles scrolling and history. Move focus
+      // without introducing a second scroll animation for keyboard readers.
+      heading.focus({ preventScroll: true });
+    });
+    item.append(link);
+    list.append(item);
+  });
+  details.append(summary, list);
+  navigation.append(details);
+  content.before(navigation);
+});

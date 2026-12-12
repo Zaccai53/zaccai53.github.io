@@ -127,3 +127,33 @@ class ArchiveBuildTest(unittest.TestCase):
         self.assertIn('../index.html#notes', (output / 'archive/index.html').read_text(encoding='utf-8'))
         self.assertIn('archive/index.html', (output / 'index.html').read_text(encoding='utf-8'))
         self.assertTrue((output / 'OFFLINE.json').is_file())
+
+    def test_long_post_retains_heading_fragments_and_offline_navigation_script(self):
+        self.post('_posts/2020-01-01-long.md', '合成长文', 'permalink: /synthetic/long/\n')
+        post = self.source / '_posts/2020-01-01-long.md'
+        post.write_text(post.read_text() + '\n### 首个三级标题\n\n正文。\n\n## 重复标题\n\n正文。\n\n## 重复标题\n\n正文。\n\n<h2 id="中文 #?%[]:x">自定义锚点</h2>\n\n正文。\n')
+        original = post.read_bytes()
+        self.build_site()
+        html = (self.build / 'synthetic/long/index.html').read_text()
+        class Headings(HTMLParser):
+            def __init__(inner):
+                super().__init__(); inner.ids = []
+            def handle_starttag(inner, tag, attrs):
+                if tag in ('h2', 'h3'):
+                    inner.ids.append(dict(attrs).get('id'))
+        headings = Headings(); headings.feed(html)
+        self.assertEqual(len(headings.ids), 4)
+        self.assertEqual(len(set(headings.ids)), 4)
+        self.assertIn('中文 #?%[]:x', headings.ids)
+        self.assertRegex(html, r'class="post-content(?: [^"]*)?"')
+        self.assertIn('src="/assets/js/site.js" defer', html)
+        self.assertNotIn('class="article-toc"', html)  # no empty UI without JavaScript
+        offline = self.directory / '离线 # % 长文'
+        result = subprocess.run([os.sys.executable, str(ROOT / '_tools/export_offline.py'),
+                                 str(self.build), str(offline)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        offline_html = (offline / 'synthetic/long/index.html').read_text()
+        self.assertIn('src="../../assets/js/site.js" defer', offline_html)
+        self.assertEqual((offline / 'assets/js/site.js').read_bytes(), (ROOT / 'assets/js/site.js').read_bytes())
+        self.assertIn('unusedArticleId', (offline / 'assets/js/site.js').read_text())
+        self.assertEqual(post.read_bytes(), original)

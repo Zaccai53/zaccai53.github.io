@@ -36,7 +36,7 @@ jobs:
         run: |
           node --check assets/js/theme-init.js
           node --check assets/js/site.js
-          node --test _tests/theme_preferences.cjs
+          node --test _tests/theme_preferences.cjs _tests/article_toc.cjs
       - name: Test build checks and real archive scenarios
         run: python3 -m unittest discover -s _tests -p 'test_*.py' -v
       - name: Build and inspect generated site

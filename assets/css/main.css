@@ -99,6 +99,15 @@ button { font: inherit; }
 .article-page h1 { max-width: 620px; margin: 0; font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.05; letter-spacing: -.06em; }
 .article-body { max-width: 570px; margin: 3.5rem 0 0 auto; font-size: 1.08rem; line-height: 1.9; }
 .article-body p { margin: 0 0 1.5rem; }
+.article-toc { position: sticky; top: .5rem; z-index: 10; max-width: 570px; margin: 2rem 0 1.5rem auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow-wrap: anywhere; }
+.article-toc summary { min-height: 44px; padding: .65rem 1rem; color: var(--ink); cursor: pointer; font-family: "DM Mono", "Noto Sans SC", monospace; font-size: .8rem; }
+.article-toc ol { max-height: min(52vh, 24rem); margin: 0 1rem 1rem; padding-left: 1.4rem; overflow-y: auto; overscroll-behavior-y: contain; }
+.article-toc li { margin: .35rem 0; }
+.article-toc .article-toc-subsection { margin-left: 1rem; }
+.article-toc a { display: block; padding: .3rem 0; color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+.article-toc :is(summary, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+[data-article-toc] :is(h2, h3) { scroll-margin-top: 4rem; }
+@media print { .article-toc { display: none !important; } }
 .article-body a, .post-content a {
   color: var(--accent);
   text-decoration: underline;
