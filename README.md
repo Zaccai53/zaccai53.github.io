@@ -22,3 +22,9 @@ The generated-site checker rejects missing local `href`, `src`, and SVG `xlink:h
 This is a static build check, not a browser or external-link test. It does not inspect CSS `url()`, `srcset`, or network availability, execute JavaScript, or emulate the full HTML parser, CSP, or browser runtime. The existing theme tests cover stored preferences and browser API failure paths. README and the `_tests` directory are excluded from published resources.
 
 GitHub Actions pins its official actions to complete commit SHAs. When changing Ruby or Node versions, refresh those pins and verify the full workflow. A green build does not publish or merge changes.
+
+## 打印与保存PDF
+
+浏览器打印时采用独立的浅色排版，不受当前深浅主题影响。文章标题、日期、正文和页脚保留；浮动导航、跳转按钮和底部模糊层隐藏，文章不再保留屏幕用的最小高度和大段留白。主页作品展示改为紧凑文字列表，保留项目说明并在外部链接后打印完整地址；正文外部链接也显示地址，代码行可换行。
+
+在 **Mac mini** 的浏览器中打开页面，再使用浏览器“打印／存储为PDF”即可；无需切换屏幕主题。打印不会改写主题偏好，关闭打印后沿用原来的屏幕排版。实际分页由纸张、边距、缩放和可用字体决定，长文章仍可自然分页。

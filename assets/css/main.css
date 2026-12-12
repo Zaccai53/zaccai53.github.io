@@ -143,3 +143,48 @@ button { font: inherit; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+@media print {
+  :root, [data-theme="dark"] {
+    color-scheme: light;
+    --bg: #fff;
+    --surface: #fff;
+    --ink: #171716;
+    --muted: #444;
+    --line: #aaa;
+    --accent: #171716;
+  }
+  html { scroll-behavior: auto; }
+  body { background: #fff; color: var(--ink); font-size: 11pt; transition: none; }
+  .page-shell { width: auto; max-width: none; margin: 0; padding: 0; }
+  .dock, .bottom-haze, .skip-link, .back-link, .site-status, .hero-actions { display: none !important; }
+  .site-header { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  .wordmark-mark { background: none; color: var(--ink); border: 1px solid var(--line); }
+  .article-page { max-width: none; min-height: 0; margin: 0; padding: 1.5rem 0 0; }
+  .article-page h1 { max-width: none; font-size: 24pt; line-height: 1.2; letter-spacing: -.035em; }
+  .article-body { max-width: none; margin: 1.5rem 0 0; font-size: 11pt; line-height: 1.75; }
+  .hero { min-height: 0; padding: 1.5rem 0 2rem; }
+  .hero h1 { font-size: 32pt; line-height: 1.1; }
+  .hero h1 em::after { display: none; }
+  .hero-intro { max-width: none; margin: 1.5rem 0 0; font-size: 11pt; }
+  .section, .about { padding: 1.5rem 0 0; }
+  .section h2 { font-size: 20pt; line-height: 1.2; }
+  .section-heading { display: block; margin-bottom: 1rem; }
+  .section-heading > p { max-width: none; margin-top: .6rem; }
+  .work-grid, .about-grid { display: block; }
+  .work-card { display: block; margin: .8rem 0; border-radius: 0; box-shadow: none; transform: none; break-inside: avoid; text-decoration: none; }
+  .card-art { display: none; }
+  .card-description { display: block; }
+  .card-title span { display: none; }
+  .note-row { min-height: 0; padding: .8rem 0; }
+  .site-footer { margin-top: 2rem; font-size: 9pt; break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  a { text-decoration: underline; }
+  .wordmark { text-decoration: none; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; overflow-wrap: anywhere; }
+  .work-card::after { display: block; padding: 0 1.2rem 1rem; text-decoration: underline; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  img { max-width: 100% !important; height: auto; }
+  .article-body, .post-content { overflow-wrap: anywhere; }
+}
