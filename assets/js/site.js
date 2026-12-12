@@ -137,3 +137,66 @@ document.querySelectorAll('.article-body, .post-content').forEach((content) => {
   navigation.append(details);
   content.before(navigation);
 });
+
+// Reading position is a transient viewport aid, not a saved reading history.
+(() => {
+  const articles = [...document.querySelectorAll('.article-body, .post-content')]
+    .filter(content => !content.parentElement?.closest('.article-body, .post-content'));
+  // This site's article pages have one body. Do not combine unrelated bodies.
+  if (articles.length !== 1 || !document.body) return;
+  const content = articles[0];
+  if (typeof content.getBoundingClientRect !== 'function') return;
+  let indicator = null;
+  let fill = null;
+  let label = null;
+  let pending = false;
+  const updateReadingProgress = () => {
+    pending = false;
+    const rect = content.getBoundingClientRect();
+    const viewport = window.innerHeight;
+    const available = rect.height - viewport;
+    const visible = Number.isFinite(available) && Number.isFinite(rect.top)
+      && viewport > 0 && available > 1;
+    if (!visible && !indicator) return;
+    if (!indicator) {
+      indicator = document.createElement('div');
+      indicator.className = 'article-reading-progress';
+      indicator.setAttribute('role', 'progressbar');
+      indicator.setAttribute('aria-label', '正文阅读进度');
+      indicator.setAttribute('aria-valuemin', '0');
+      indicator.setAttribute('aria-valuemax', '100');
+      label = document.createElement('span');
+      label.className = 'article-reading-progress-label';
+      label.setAttribute('aria-hidden', 'true');
+      fill = document.createElement('span');
+      fill.className = 'article-reading-progress-fill';
+      fill.setAttribute('aria-hidden', 'true');
+      indicator.append(label, fill);
+      document.body.append(indicator);
+    }
+    indicator.hidden = !visible;
+    document.documentElement.classList.toggle('has-reading-progress', visible);
+    if (!visible) return;
+    const value = Math.round(Math.max(0, Math.min(1, -rect.top / available)) * 100);
+    indicator.setAttribute('aria-valuenow', String(value));
+    indicator.setAttribute('aria-valuetext', `正文阅读进度 ${value}%`);
+    label.textContent = `正文阅读进度 ${value}%`;
+    fill.style.width = `${value}%`;
+  };
+  const scheduleReadingProgress = () => {
+    if (pending) return;
+    pending = true;
+    window.requestAnimationFrame(updateReadingProgress);
+  };
+  window.addEventListener('scroll', scheduleReadingProgress, { passive: true });
+  window.addEventListener('resize', scheduleReadingProgress);
+  window.addEventListener('pageshow', scheduleReadingProgress);
+  window.addEventListener('load', scheduleReadingProgress, true);
+  document.fonts?.ready.then(scheduleReadingProgress);
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(scheduleReadingProgress);
+    observer.observe(content);
+    observer.observe(document.body);
+  }
+  scheduleReadingProgress();
+})();

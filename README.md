@@ -10,7 +10,7 @@ Use Ruby 3.3, Bundler 2.7.2, Node 24 and Python 3.9 or newer. The lockfile inclu
 BUNDLE_FROZEN=true bundle _2.7.2_ install
 node --check assets/js/theme-init.js
 node --check assets/js/site.js
-node --test _tests/theme_preferences.cjs
+node --test _tests/theme_preferences.cjs _tests/article_toc.cjs _tests/reading_progress.cjs
 python3 -m unittest discover -s _tests -p 'test_*.py' -v
 JEKYLL_ENV=production BUNDLE_FROZEN=true bundle _2.7.2_ exec jekyll build --destination _site --disable-disk-cache
 python3 _tests/check_build.py _site --source . --site-url https://zaccai53.github.io
@@ -71,3 +71,14 @@ python3 _tools/export_offline.py _site ../personal-site-offline
 零／单节短文不会增加空壳目录；JavaScript不可用时仍保留完整文章与原锚点。目录是阅读辅助，不改Markdown、生成的文章HTML或Atom正文，不提供搜索或编辑。离线导出沿用既有4资产白名单，整个目录搬移后也可使用，不新增联网资源或本地存储。
 
 在 **Mac mini** 上打开构建页面或完整离线目录；若已复制到 **MacBook**，在 **MacBook** 打开对应目录。源码交付不会发布GitHub Pages，也不代表线上已生效。
+
+
+## 正文阅读进度
+
+单篇文章的正文高于当前可视区域时，页面顶部渐进显示“正文阅读进度 N%”及细进度条。它按正文实际位置计算：正文起点到达窗口顶部为0%，正文末尾进入窗口底部为100%；文章前后的标题、页脚不会放大比例，滚出正文后仍限制在0—100%。这是当前窗口的阅读位置估计，不是已读字数、阅读时间或理解程度。
+
+没有章节标题的长文同样支持；短文能在一屏容纳时不增加进度控件。窗口改变、字体与图片等布局变化会重新测量；不要求浏览器支持 ResizeObserver，原生加载和窗口事件仍可更新。页面中有多个独立正文区域时不合并它们的比例。目录、作者锚点、正文、浏览器历史与焦点保持原行为。
+
+进度有可访问名称和0—100数值，但不以 live region 每次播报，也不增加键盘停靠点或动画；打印隐藏。JavaScript不可用仍可阅读完整正文，原目录的无脚本回退不变。功能不联网、不读取或写入阅读历史，主题原有存储合同保持。HTTP构建和完整搬移的离线包均可用，源码交付不代表GitHub Pages已经发布。
+
+可在 **Mac mini** 的构建页面或离线目录验证滚动与窗口缩放；把完整目录复制到 **MacBook** 后，在 **MacBook** 打开对应页面也沿用同一静态脚本。专项与原回归：`node --test _tests/theme_preferences.cjs _tests/article_toc.cjs _tests/reading_progress.cjs`。
