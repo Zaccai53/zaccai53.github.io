@@ -93,3 +93,17 @@ python3 _tools/export_offline.py _site ../personal-site-offline
 无需服务器、账号、fetch、额外资源或检索历史存储；现有主题偏好仍沿原存储语义。仅过滤当前页现有列表，不拼接结果HTML或请求新页面。无JavaScript时仍列出所有已发布文章的标题、日期和链接，完整正文与原站点独立可读；脚本初始化失败也保留列表。离线导出包含同一搜索页，搬移整个目录后仍可查询，但搜索反映生成此包时的文章快照。
 
 在 **Mac mini** 打开完整离线目录的 `search/index.html`；若复制到 **MacBook**，在 **MacBook** 打开同一路径。源码交付与安全采用不代表GitHub Pages已发布。离线导出器仅新增本项目搜索输入与惰性文本模板所需标记，不放宽脚本、网络资源或事件属性规则。
+
+## 搜索引擎发现入口
+
+正常 Jekyll 构建现在生成 `/sitemap.xml` 和 `/robots.txt`，不增加插件或依赖。地图列出默认已发布的文章，以及普通HTML页面和无 front matter 的静态HTML（包括首页和精选笔记）；排除 `/404.html` 及名为 `404.html` 的错误页面、精确 `/assets/` 路径前缀、非HTML输出、feed和机器文件自身。`/assets-notes/` 等正常页面不会因名称相近被误排。目录的 `/index.html` 地址统一为尾斜线地址，再去重、排序；不伪造 `lastmod`。
+
+文章和有 front matter 的页面可显式设置 `sitemap: false`，只是不列入地图，不会停止构建、阻止访问、撤销公开或阻止其他链接发现。默认构建继续排除草稿、未来日期和 `published: false`，不改变既有发布设置；手动使用预览构建选项不属于生产发布集合保证。
+
+公开地址由现有 `_config.yml` 的 `url` 和 `baseurl` 经 Jekyll [absolute_url](https://jekyllrb.com/docs/liquid/filters/) 生成；XML采用 [Sitemaps协议](https://www.sitemaps.org/protocol.html) 的UTF-8、绝对URL与实体转义，Unicode路径按实际URL编码。当前根站点为 `https://zaccai53.github.io`，`baseurl` 为空；实际带 `/blog` 子路径的构建也会生成带该前缀的地图地址。地图列出的目录地址是此入口的首选URL，不新增或假称页面已有 `rel=canonical` 标签。
+
+robots仅允许原有公共资源并声明地图，没有新建抓取屏蔽。依据[Google官方robots说明](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt)，robots必须部署在对应host的根 `/robots.txt`；若将来改成项目子路径托管，子路径下的robots不会成为host根规则，须由根站点单独提供发现声明。地图也可由站点维护者另行提交，但本次没有部署、登录或提交。依据[Google地图说明](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)，提供地图不保证抓取、收录或排名。这个小型个人站点使用单文件地图；达到协议的50,000 URL或50MB上限时应再规划拆分，不宣称无限规模支持。
+
+在 **Mac mini** 或 **MacBook** 的源码目录可本地构建后检查 `_site/sitemap.xml` 和 `_site/robots.txt`。真实构建回归覆盖公开集合、0/多文章、草稿／未来／不发布、显式排除、Unicode／XML转义、非空baseurl、目录合并、assets／404、原HTML和Atom字节保持。首次夹具因两次Atom构建时间相差一秒出现对照失败，已只在合成构建中固定时间；生产配置未改。
+
+这两个在线crawler文件不属于离线阅读包；离线导出器只精确忽略根 `sitemap.xml` 与 `robots.txt`，仍先拒绝符号链接，其他未知文件仍拒绝，不放宽资源安全合同。正式离线包继续包含已完成的文章全文搜索和全部已发布阅读页，不声称file地址是可提交给搜索引擎的公开URL。

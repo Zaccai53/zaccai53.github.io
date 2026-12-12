@@ -18,6 +18,7 @@ ORIGIN = 'https://zaccai53.github.io'
 ASSETS = ('assets/css/main.css', 'assets/js/theme-init.js', 'assets/js/site.js', 'favicon.svg')
 # Minima emits these unused theme assets; none are copied or accepted as link targets.
 IGNORED_THEME_ASSETS = ('assets/main.css', 'assets/main.css.map', 'assets/minima-social-icons.svg')
+IGNORED_CRAWLER_FILES = ('sitemap.xml', 'robots.txt')
 GOOGLE_FONTS = ('fonts.googleapis.com', 'fonts.gstatic.com')
 # Plain article markup and the inline shapes already used by this site.
 TAGS = set('html head meta title link script body a div header span p main section h1 h2 h3 h4 h5 h6 br em strong b i s small sub sup footer nav svg path rect circle line polyline polygon ellipse g defs desc button article time code figure figcaption pre ul ol li blockquote hr table thead tbody tfoot tr th td dl dt dd details summary label input template'.split())
@@ -47,7 +48,7 @@ def snapshot_build(directory):
         for name in names:
             p = Path(parent) / name
             key = p.relative_to(directory).as_posix()
-            if key in IGNORED_THEME_ASSETS:
+            if key in IGNORED_THEME_ASSETS or key in IGNORED_CRAWLER_FILES:
                 continue
             if not (key.endswith('.html') or key in ASSETS or key == 'feed.xml'):
                 raise ExportError('Build contains an unsupported file; this exporter is only for this site.')

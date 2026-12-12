@@ -1,0 +1,49 @@
+---
+layout: null
+permalink: /sitemap.xml
+---
+{%- assign urls = '' | split: ',' -%}
+{%- for item in site.posts -%}
+  {%- assign ending = item.url | slice: -5, 5 -%}
+  {%- assign last = item.url | slice: -1, 1 -%}
+  {%- assign prefix = item.url | slice: 0, 8 -%}
+  {%- if ending == '.html' or last == '/' -%}
+  {%- unless item.sitemap == false or prefix == '/assets/' -%}
+    {%- assign urls = urls | push: item.url -%}
+  {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for item in site.pages -%}
+  {%- assign extension = item.name | split: '.' | last -%}
+  {%- assign ending = item.url | slice: -5, 5 -%}
+  {%- assign last = item.url | slice: -1, 1 -%}
+  {%- assign prefix = item.url | slice: 0, 8 -%}
+  {%- if extension == 'html' or extension == 'md' or extension == 'markdown' -%}
+    {%- if ending == '.html' or last == '/' -%}
+    {%- unless item.sitemap == false or item.url == '/404.html' or item.name == '404.html' or prefix == '/assets/' -%}
+      {%- assign urls = urls | push: item.url -%}
+    {%- endunless -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for item in site.static_files -%}
+  {%- assign prefix = item.path | slice: 0, 8 -%}
+  {%- if item.extname == '.html' and item.path != '/404.html' and prefix != '/assets/' -%}
+    {%- assign urls = urls | push: item.path -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign normalized = '' | split: ',' -%}
+{%- for url in urls -%}
+  {%- assign canonical = url -%}
+  {%- assign suffix = url | slice: -11, 11 -%}
+  {%- if suffix == '/index.html' -%}
+    {%- assign directory_length = url.size | minus: 10 -%}
+    {%- assign canonical = url | slice: 0, directory_length -%}
+  {%- endif -%}
+  {%- assign normalized = normalized | push: canonical -%}
+{%- endfor -%}
+{%- assign normalized = normalized | uniq | sort -%}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{% for url in normalized %}  <url><loc>{{ url | absolute_url | xml_escape }}</loc></url>
+{% endfor %}</urlset>
