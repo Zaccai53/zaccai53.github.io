@@ -1,0 +1,37 @@
+---
+layout: default
+title: 搜索文章
+description: 在已发布博客文章的标题与正文中离线查找文字。
+permalink: /search/
+---
+<article class="article-page search-page" data-site-search aria-labelledby="search-title">
+  <a class="back-link" href="{{ '/archive/' | relative_url }}">← 返回博客归档</a>
+  <p class="section-kicker">Search published posts</p>
+  <h1 id="search-title">搜索文章</h1>
+  <p class="search-fallback">当前列出全部已发布博客；支持脚本时可在本页查找标题与正文。普通静态笔记页不在检索范围内。</p>
+  <div class="search-controls" hidden>
+    <label for="site-search-input">查找标题或正文</label>
+    <div class="search-field">
+      <input id="site-search-input" type="search" aria-describedby="site-search-hint" autocomplete="off" spellcheck="false" placeholder="输入要查找的文字">
+      <button id="site-search-clear" type="button" disabled>清空查找</button>
+    </div>
+    <p id="site-search-hint">按完整输入文字匹配，忽略大小写与全角／半角差别；不需要联网。</p>
+  </div>
+  <p id="site-search-count" class="archive-summary" role="status" aria-live="polite">共 {{ site.posts | size }} 篇已发布文章</p>
+  <ul class="archive-list search-list">
+    {% for post in site.posts %}
+    <li data-search-entry>
+      <a class="note-row archive-row" href="{{ post.url | relative_url | escape }}">
+        <time class="note-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+        <span class="note-title" data-search-title>{{ post.title | escape }}</span>
+        <span class="note-arrow" aria-hidden="true">↗</span>
+      </a>
+      {% comment %}Only text goes into this inert template. Escape tag delimiters,
+      preserving rendered HTML character references for one native text decode.
+      No raw post HTML, JSON or script is inserted into the search material.{% endcomment %}
+      <template data-search-body>{{ post.content | markdownify | strip_html | normalize_whitespace | replace: '<', '&lt;' | replace: '>', '&gt;' }}</template>
+    </li>
+    {% endfor %}
+  </ul>
+  <p id="site-search-empty"{% if site.posts.size > 0 %} hidden{% endif %}>暂时还没有已发布的博客文章。</p>
+</article>

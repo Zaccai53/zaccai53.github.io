@@ -10,7 +10,7 @@ Use Ruby 3.3, Bundler 2.7.2, Node 24 and Python 3.9 or newer. The lockfile inclu
 BUNDLE_FROZEN=true bundle _2.7.2_ install
 node --check assets/js/theme-init.js
 node --check assets/js/site.js
-node --test _tests/theme_preferences.cjs _tests/article_toc.cjs _tests/reading_progress.cjs
+node --test _tests/theme_preferences.cjs _tests/article_toc.cjs _tests/reading_progress.cjs _tests/site_search.cjs
 python3 -m unittest discover -s _tests -p 'test_*.py' -v
 JEKYLL_ENV=production BUNDLE_FROZEN=true bundle _2.7.2_ exec jekyll build --destination _site --disable-disk-cache
 python3 _tests/check_build.py _site --source . --site-url https://zaccai53.github.io
@@ -81,4 +81,15 @@ python3 _tools/export_offline.py _site ../personal-site-offline
 
 进度有可访问名称和0—100数值，但不以 live region 每次播报，也不增加键盘停靠点或动画；打印隐藏。JavaScript不可用仍可阅读完整正文，原目录的无脚本回退不变。功能不联网、不读取或写入阅读历史，主题原有存储合同保持。HTTP构建和完整搬移的离线包均可用，源码交付不代表GitHub Pages已经发布。
 
-可在 **Mac mini** 的构建页面或离线目录验证滚动与窗口缩放；把完整目录复制到 **MacBook** 后，在 **MacBook** 打开对应页面也沿用同一静态脚本。专项与原回归：`node --test _tests/theme_preferences.cjs _tests/article_toc.cjs _tests/reading_progress.cjs`。
+可在 **Mac mini** 的构建页面或离线目录验证滚动与窗口缩放；把完整目录复制到 **MacBook** 后，在 **MacBook** 打开对应页面也沿用同一静态脚本。专项与原回归：`node --test _tests/theme_preferences.cjs _tests/article_toc.cjs _tests/reading_progress.cjs _tests/site_search.cjs`。
+
+
+## 离线文章全文搜索
+
+从博客归档进入“搜索文章全文”（`/search/`），输入文字可在全部已发布博客的标题与正文中匹配。完整输入按字面查找，不作为正则表达式；忽略大小写、Unicode NFKC差异及连续空白差异，保留原发布时间顺序、完整标题和链接。可只匹配正文中的词；清空后恢复全部并把焦点留在输入框。页面显示结果数与无结果提示，不改变文章、锚点、目录或阅读进度。
+
+检索材料由构建时的 `site.posts` 生成，与归档相同，不含默认构建排除的草稿、未来或 `published: false` 文章；普通 `notes/` 静态笔记不计入。正文先渲染Markdown、移除标签与非正文脚本样式，再保留纯文本；字面标签界定符转义放入惰性template，HTML字符引用仅由浏览器解析一次。编码后的标签、双重实体和代码文字作为文本检索，不作为HTML执行。
+
+无需服务器、账号、fetch、额外资源或检索历史存储；现有主题偏好仍沿原存储语义。仅过滤当前页现有列表，不拼接结果HTML或请求新页面。无JavaScript时仍列出所有已发布文章的标题、日期和链接，完整正文与原站点独立可读；脚本初始化失败也保留列表。离线导出包含同一搜索页，搬移整个目录后仍可查询，但搜索反映生成此包时的文章快照。
+
+在 **Mac mini** 打开完整离线目录的 `search/index.html`；若复制到 **MacBook**，在 **MacBook** 打开同一路径。源码交付与安全采用不代表GitHub Pages已发布。离线导出器仅新增本项目搜索输入与惰性文本模板所需标记，不放宽脚本、网络资源或事件属性规则。

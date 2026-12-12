@@ -200,3 +200,49 @@ document.querySelectorAll('.article-body, .post-content').forEach((content) => {
   }
   scheduleReadingProgress();
 })();
+
+// Published-post search uses only inert, build-rendered text already in the page.
+(() => {
+  const search = document.querySelector?.('[data-site-search]');
+  if (!search || typeof search.querySelector !== 'function') return;
+  const input = search.querySelector('#site-search-input');
+  const clear = search.querySelector('#site-search-clear');
+  const count = search.querySelector('#site-search-count');
+  const empty = search.querySelector('#site-search-empty');
+  const controls = search.querySelector('.search-controls');
+  const fallback = search.querySelector('.search-fallback');
+  if (!input || !clear || !count || !empty || !controls || !fallback) return;
+  const key = value => String(value).normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim();
+  const entries = [...search.querySelectorAll('[data-search-entry]')].map(row => {
+    const title = row.querySelector('[data-search-title]');
+    const body = row.querySelector('template[data-search-body]');
+    if (!title || !body?.content) return null;
+    return { row, title: key(title.textContent), body: key(body.content.textContent) };
+  });
+  // An incomplete index must keep the complete native link list as a fallback.
+  if (entries.some(entry => !entry)) return;
+  const renderSearch = () => {
+    const query = key(input.value);
+    let matches = 0;
+    entries.forEach(entry => {
+      const match = !query || entry.title.includes(query) || entry.body.includes(query);
+      entry.row.hidden = !match;
+      if (match) matches += 1;
+    });
+    count.textContent = `显示 ${matches} / ${entries.length} 篇文章`;
+    empty.hidden = matches > 0;
+    empty.textContent = entries.length ? '没有匹配文章。请更换文字或清空查找。' : '暂时还没有已发布的博客文章。';
+    clear.disabled = !input.value;
+    input.disabled = entries.length === 0;
+  };
+  input.addEventListener('input', renderSearch);
+  clear.addEventListener('click', () => {
+    input.value = '';
+    renderSearch();
+    input.focus({ preventScroll: true });
+  });
+  window.addEventListener('pageshow', renderSearch);
+  renderSearch();
+  controls.hidden = false;
+  fallback.hidden = true;
+})();

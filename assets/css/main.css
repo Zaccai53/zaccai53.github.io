@@ -243,3 +243,14 @@ button { font: inherit; }
 .article-reading-progress-fill { position: absolute; inset: auto auto 0 0; height: 3px; background: var(--accent); }
 .has-reading-progress .article-toc { top: 2.25rem; }
 @media print { .article-reading-progress { display: none !important; } }
+
+.search-controls { margin: 2rem 0 1rem; }
+.search-controls[hidden], .search-fallback[hidden], .search-list [hidden], #site-search-empty[hidden] { display: none; }
+.search-controls label { display: block; margin-bottom: .5rem; font-size: .9rem; }
+.search-field { display: flex; flex-wrap: wrap; gap: .75rem; }
+.search-field input { box-sizing: border-box; min-width: 0; flex: 1 1 12rem; padding: .75rem; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--bg); font: inherit; }
+.search-field button { padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--bg); font: inherit; cursor: pointer; }
+.search-field :is(input, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.search-field button:disabled { opacity: .55; cursor: default; }
+#site-search-hint, .search-fallback { color: var(--muted); font-size: .85rem; line-height: 1.7; }
+@media print { .search-controls { display: none !important; } }

@@ -20,7 +20,7 @@ ASSETS = ('assets/css/main.css', 'assets/js/theme-init.js', 'assets/js/site.js',
 IGNORED_THEME_ASSETS = ('assets/main.css', 'assets/main.css.map', 'assets/minima-social-icons.svg')
 GOOGLE_FONTS = ('fonts.googleapis.com', 'fonts.gstatic.com')
 # Plain article markup and the inline shapes already used by this site.
-TAGS = set('html head meta title link script body a div header span p main section h1 h2 h3 h4 h5 h6 br em strong b i s small sub sup footer nav svg path rect circle line polyline polygon ellipse g defs desc button article time code figure figcaption pre ul ol li blockquote hr table thead tbody tfoot tr th td dl dt dd details summary'.split())
+TAGS = set('html head meta title link script body a div header span p main section h1 h2 h3 h4 h5 h6 br em strong b i s small sub sup footer nav svg path rect circle line polyline polygon ellipse g defs desc button article time code figure figcaption pre ul ol li blockquote hr table thead tbody tfoot tr th td dl dt dd details summary label input template'.split())
 
 
 class ExportError(ValueError):
@@ -121,6 +121,11 @@ class Page(HTMLParser):
         a = dict(attrs)
         if tag not in TAGS or any(key.startswith('on') or key in ('srcset', 'srcdoc', 'ping', 'background', 'poster', 'manifest', 'attributionsrc') for key in a):
             raise ExportError('Unsupported HTML resource or active content.')
+        if tag == 'input' and (a.get('type') != 'search' or a.get('id') != 'site-search-input'
+                or set(a) - {'id', 'type', 'aria-describedby', 'autocomplete', 'spellcheck', 'placeholder'}):
+            raise ExportError('Only the project search input is supported.')
+        if tag == 'template' and set(a) != {'data-search-body'}:
+            raise ExportError('Only inert project search text templates are supported.')
         if tag == 'meta' and a.get('http-equiv', '').lower() == 'refresh':
             raise ExportError('HTML refresh is unsupported.')
         if ('src' in a and tag != 'script') or ('href' in a and tag not in ('a', 'link')) or 'xlink:href' in a:

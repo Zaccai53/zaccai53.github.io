@@ -213,6 +213,20 @@ class OfflineExportTests(unittest.TestCase):
         self.assertEqual(again.stdout, '')
         self.assertIn('existing paths are never replaced', again.stderr)
 
+    def test_search_controls_and_inert_text_are_preserved_without_new_resources(self):
+        self.add('<label for="site-search-input">查找</label><input id="site-search-input" type="search" aria-describedby="hint" autocomplete="off" spellcheck="false"><p id="hint">提示</p><template data-search-body>&lt;/template&gt;&lt;img src=bad&gt; &#x1F600; &amp;amp;</template>')
+        exporter.export_offline(self.build, self.output)
+        value = (self.output / 'index.html').read_text()
+        self.assertIn('<template data-search-body>&lt;/template&gt;&lt;img src=bad&gt; &#x1F600; &amp;amp;</template>', value)
+        self.assertIn('type="search"', value)
+
+    def test_search_support_does_not_allow_other_inputs_templates_or_events(self):
+        original = self.read('index.html')
+        for markup in ('<input type="image" src="https://example.org/x">', '<input id="other" type="search">', '<input id="site-search-input" type="search" formaction="https://example.org/">', '<input id="site-search-input" type="search" oninput="bad()">', '<template><p>not the index</p></template>', '<template data-search-body><img src="https://example.org/x"></template>'):
+            with self.subTest(markup=markup):
+                self.write('index.html', original + markup)
+                self.rejected()
+
 
 if __name__ == '__main__':
     unittest.main()
