@@ -23,6 +23,10 @@ This is a static build check, not a browser or external-link test. It does not i
 
 GitHub Actions pins its official actions to complete commit SHAs. When changing Ruby or Node versions, refresh those pins and verify the full workflow. A green build does not publish or merge changes.
 
+## 屏幕阅读长内容
+
+文章正文中的连续长地址和标识符可在屏幕上换行。代码块保留原始空白和行结构，宽表格保留各列内容；超出正文宽度时仅在代码块或表格内横向滚动，不再撑宽整页。支持将原生滚动区域纳入键盘导航的浏览器中，可用Tab进入后用方向键查看右侧内容，焦点处显示轮廓。这些规则仅用于屏幕，不改变文章源码或打印排版。
+
 ## 打印与保存PDF
 
 浏览器打印时采用独立的浅色排版，不受当前深浅主题影响。文章标题、日期、正文和页脚保留；浮动导航、跳转按钮和底部模糊层隐藏，文章不再保留屏幕用的最小高度和大段留白。主页作品展示改为紧凑文字列表，保留项目说明并在外部链接后打印完整地址；正文外部链接也显示地址，代码行可换行。

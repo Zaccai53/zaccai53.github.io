@@ -114,6 +114,28 @@ button { font: inherit; }
 [data-theme="dark"] .theme-toggle .moon { display: block; }
 .bottom-haze { position: fixed; inset: auto 0 0; z-index: 20; height: 6rem; pointer-events: none; backdrop-filter: blur(5px); mask-image: linear-gradient(to bottom, transparent, #000); }
 
+@media screen {
+  .article-body, .post-content { overflow-wrap: anywhere; }
+  .article-body pre, .post-content pre {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-wrap: normal;
+    white-space: pre;
+  }
+  .article-body table, .post-content table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-wrap: normal;
+  }
+  .article-body :is(pre, table):focus-visible,
+  .post-content :is(pre, table):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
 @media (max-width: 680px) {
   .page-shell { width: min(100% - 1.4rem, 760px); padding-top: 1.2rem; }
   .site-header { padding-bottom: 3.7rem; }
