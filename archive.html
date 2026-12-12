@@ -1,0 +1,27 @@
+---
+layout: default
+title: 博客归档
+description: 按发布时间浏览 Ziqi 的全部已发布博客文章。
+permalink: /archive/
+---
+<article class="article-page archive-page" aria-labelledby="archive-title">
+  <a class="back-link" href="{{ '/' | relative_url }}#notes">← 返回精选笔记</a>
+  <p class="section-kicker">Blog archive</p>
+  <h1 id="archive-title">博客归档</h1>
+  <p class="archive-summary">共 {{ site.posts | size }} 篇文章 · 按发布时间倒序</p>
+  {% if site.posts.size > 0 %}
+  <ul class="archive-list">
+    {% for post in site.posts %}
+    <li>
+      <a class="note-row archive-row" href="{{ post.url | relative_url }}">
+        <time class="note-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+        <span class="note-title">{{ post.title | escape }}</span>
+        <span class="note-arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="archive-empty">暂时还没有已发布的博客文章。</p>
+  {% endif %}
+</article>

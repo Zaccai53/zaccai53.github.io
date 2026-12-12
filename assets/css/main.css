@@ -79,6 +79,15 @@ button { font: inherit; }
 .note-date { color: var(--muted); font-family: "DM Mono", monospace; font-size: .72rem; }
 .note-title { font-size: 1.05rem; font-weight: 600; letter-spacing: -.025em; }
 .note-arrow { color: var(--muted); }
+/* The archive keeps complete titles and uses the existing notes visual language. */
+.archive-link { margin-top: 1.4rem; }
+.archive-summary, .archive-empty { color: var(--muted); }
+.archive-summary { margin: 1.4rem 0 2.5rem; }
+.archive-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.archive-row { grid-template-columns: 6.5rem minmax(0, 1fr) auto; padding: 1.2rem 0; }
+.archive-row:hover { padding: 1.2rem .7rem; }
+.archive-row .note-title { min-width: 0; overflow-wrap: anywhere; }
+.archive-row:focus-visible, .archive-link:focus-visible, .archive-page .back-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .about { padding-bottom: 3rem; }
 .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
 .about-copy { color: var(--muted); }
@@ -163,6 +172,9 @@ button { font: inherit; }
   .work-card, .work-card:nth-child(4n + 1), .work-card:nth-child(4n + 4) { grid-column: 1 / -1; }
   .card-art { min-height: 185px; }
   .note-row { grid-template-columns: 5.2rem 1fr auto; gap: .5rem; }
+  .archive-row { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+  .archive-row .note-date { grid-column: 1 / -1; }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

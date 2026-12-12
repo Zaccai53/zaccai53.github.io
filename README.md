@@ -34,6 +34,14 @@ GitHub Actions pins its official actions to complete commit SHAs. When changing 
 在 **Mac mini** 的浏览器中打开页面，再使用浏览器“打印／存储为PDF”即可；无需切换屏幕主题。打印不会改写主题偏好，关闭打印后沿用原来的屏幕排版。实际分页由纸张、边距、缩放和可用字体决定，长文章仍可自然分页。
 
 
+## 博客归档
+
+首页“浏览博客归档”进入 `/archive/`，按发布时间倒序列出全部已发布博客文章，显示总数、完整标题和日期；没有文章时显示空态。首页的手选笔记保持独立，旧文章地址和 Atom 订阅不变。
+
+归档直接使用 Jekyll 的 [`site.posts`](https://jekyllrb.com/docs/variables/#site-variables)，不维护第二份文章清单。向 `_posts/` 添加符合 Jekyll 命名与 front matter 的文章后，重新构建即可自动纳入。默认构建不包括 `_drafts/`、未来日期或 `published: false` 的文章；本功能不改变这些发布规则。`notes/` 等普通静态页不计入博客文章数。离线导出同样包含归档及其中的文章链接。
+
+本地检查会实际冻结构建空归档、三篇文章及默认草稿/未来文章排除场景；合成文章只存在于临时测试目录。检查和构建成功不表示已发布到公开网站。
+
 ## 文章订阅
 
 页脚的“订阅文章”打开`/feed.xml`，可将地址加入支持Atom的RSS阅读器。所有静态页与Jekyll布局均提供`rel=alternate`发现标记；布局使用现有jekyll-feed的[官方feed_meta标签](https://github.com/jekyll/jekyll-feed#meta-tags)，无新增依赖或订阅服务。订阅内容仍由既有`_posts`与插件生成，不改变文章、发布时间或已有订阅地址；`notes/`中的静态页面不会自动成为新订阅条目。
